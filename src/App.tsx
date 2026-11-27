@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import './styles/global.css';
 import Header from './components/Header/Header';
 import PokemonList from './components/PokemonList/PokemonList';
 import PokemonCard from './components/PokemonCard/PokemonCard';
 import Loading from './components/Loading/Loading';
 import ErrorNoResult from './components/ErrorNoResult/ErrorNoResult';
-import LoadMorePokemons from './components/LoadMorePokemons/LoadMorePokemons';
+
+import useOnScreen from './hooks/useOnScreen';
 
 async function getPokemon(identifier: number | string): Promise<any> {
   const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${identifier}`);
@@ -15,13 +16,22 @@ async function getPokemon(identifier: number | string): Promise<any> {
   return res.json();
 }
 
+const BATCH = 9;
+const ID_LIMIT = 1025;
+
 function App() {
   const [pokemons, setPokemons] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [lastIndex, setLastIndex] = useState<number>(10);
+  const [hasMore, setHasMore] = useState<boolean>(true);
 
-  async function loadPokemons(ids: number[], first = false) {
+  const { ref: sentinelRef, isIntersecting } = useOnScreen<HTMLDivElement>({
+    rootMargin: '200px',
+  });
+
+  const loadPokemons = useCallback(async (ids: number[], first:boolean=false) => {
+    if (ids.length === 0) return;
     try {
       setLoading(true);
       const promisses = ids.map((id) => getPokemon(id));
@@ -37,16 +47,20 @@ function App() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
       loadPokemons([1, 2, 3, 4, 5, 6, 7, 8, 9], true);
   }, []);
 
-  const handleLoadMore = () => {
-    const newIds = Array.from({length: 9}, (_, i) => i + lastIndex);
-    loadPokemons(newIds);
-  };
+  const handleLoadMore = useCallback(() => {
+    if (hasMore) {
+      if (lastIndex >= ID_LIMIT) setHasMore(false);
+      const arrayLength = lastIndex+BATCH > ID_LIMIT ? ID_LIMIT - lastIndex  : BATCH;
+      const newIds = Array.from({length: arrayLength}, (_, i) => i + lastIndex);
+      loadPokemons(newIds);
+    }
+  }, [hasMore, lastIndex, loadPokemons]);
 
   const normalizedSearch = searchTerm.toLowerCase().trim();
   const pokemonsVisible = pokemons.filter((p) => {
@@ -57,6 +71,12 @@ function App() {
   });
 
   const showLoading = (loading && pokemons.length === 0);
+
+  useEffect(() => {
+    if (isIntersecting && !loading && hasMore && !normalizedSearch) {
+      handleLoadMore();
+    }
+  }, [isIntersecting, loading, hasMore, normalizedSearch, handleLoadMore]);
 
   return (
     <>
@@ -79,12 +99,9 @@ function App() {
               />
             ))}
           </PokemonList>
-
-          {normalizedSearch === '' && (
-            <LoadMorePokemons loadPokemons={handleLoadMore} loading={loading} />
-          )}
         </>
       )}
+      {hasMore && <div ref={sentinelRef} style={{ height: 1 }}></div>}
     </>
   );
 }
