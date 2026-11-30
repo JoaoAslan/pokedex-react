@@ -25,6 +25,9 @@ function App() {
   const [loading, setLoading] = useState<boolean>(true);
   const [lastIndex, setLastIndex] = useState<number>(10);
   const [hasMore, setHasMore] = useState<boolean>(true);
+  const [searching, setSearching] = useState<boolean>(false);
+
+  const showLoading = (loading && pokemons.length === 0) || searching;
 
   const { ref: sentinelRef, isIntersecting } = useOnScreen<HTMLDivElement>({
     rootMargin: '200px',
@@ -40,24 +43,19 @@ function App() {
       setPokemons((prev) => {
         if (first) return resolvedData;
         const onlyNewPokemons = resolvedData.filter((newer) => !prev.some((loaded) => loaded.id === newer.id));
-        return [...prev, ...onlyNewPokemons];
+        return [...prev, ...onlyNewPokemons].sort((a, b) => a.id - b.id);
       });
-
-      setLastIndex(ids[ids.length-1]+1);
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-      loadPokemons([1, 2, 3, 4, 5, 6, 7, 8, 9], true);
-  }, []);
-
   const handleLoadMore = useCallback(() => {
     if (hasMore) {
       if (lastIndex >= ID_LIMIT) setHasMore(false);
-      const arrayLength = lastIndex+BATCH > ID_LIMIT ? ID_LIMIT - lastIndex  : BATCH;
+      const arrayLength = lastIndex+BATCH >= ID_LIMIT ? ID_LIMIT+1 - lastIndex  : BATCH;
       const newIds = Array.from({length: arrayLength}, (_, i) => i + lastIndex);
+      setLastIndex((prev) => prev + arrayLength);
       loadPokemons(newIds);
     }
   }, [hasMore, lastIndex, loadPokemons]);
@@ -70,13 +68,42 @@ function App() {
     );
   });
 
-  const showLoading = (loading && pokemons.length === 0);
+  // Busca inicial
+  useEffect(() => {
+      loadPokemons([1, 2, 3, 4, 5, 6, 7, 8, 9], true);
+  }, []);
 
+  // Scroll Infinito
   useEffect(() => {
     if (isIntersecting && !loading && hasMore && !normalizedSearch) {
       handleLoadMore();
     }
   }, [isIntersecting, loading, hasMore, normalizedSearch, handleLoadMore]);
+
+  // Busca pelo termo
+  useEffect(() => {
+    const term = searchTerm.toLowerCase().trim();
+    if (!term) {
+      setSearching(false);
+      return;
+    }
+    setSearching(true);
+    const inputDelay = setTimeout(async () => {
+      try {
+        const pokemon = await getPokemon(term);
+        setPokemons((prev) =>
+          prev.some((p) => p.id === pokemon.id)
+            ? prev
+            : [...prev, pokemon]
+        );
+      } catch (err) {
+        console.error(`Error on searching term ${searchTerm}: ${err}`);
+      } finally {
+        setSearching(false);
+      }
+    }, 600);
+    return () => clearTimeout(inputDelay);
+  }, [searchTerm]);
 
   return (
     <>
