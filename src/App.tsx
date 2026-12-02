@@ -7,10 +7,16 @@ import Loading from './components/Loading/Loading';
 import ErrorNoResult from './components/ErrorNoResult/ErrorNoResult';
 
 import usePokemons from './hooks/usePokemons';
+import { initPokemonListCache } from './utils/cache';
 
 import type { Pokemon } from './types/pokemon';
+import { useEffect } from 'react';
 
 function App() {
+  useEffect(() => {
+    initPokemonListCache();
+  }, []);
+
   const {
         pokemonsVisible,
         searchTerm,
@@ -18,7 +24,8 @@ function App() {
         showLoading,
         hasMore,
         sentinelRef
-   } = usePokemons()
+   } = usePokemons();
+
 
   return (
     <>
