@@ -7,14 +7,16 @@ import Loading from './components/Loading/Loading';
 import ErrorNoResult from './components/ErrorNoResult/ErrorNoResult';
 
 import usePokemons from './hooks/usePokemons';
-import { initPokemonListCache } from './utils/cache';
+import { initPokemonListCache, initPokemonTypeListCache, initPokmeonGenListCache } from './utils/cache';
 
 import type { Pokemon } from './types/pokemon';
 import { useEffect } from 'react';
 
 function App() {
   useEffect(() => {
+    initPokemonTypeListCache();
     initPokemonListCache();
+    initPokmeonGenListCache();
   }, []);
 
   const {

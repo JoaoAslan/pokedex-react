@@ -1,4 +1,4 @@
-import { getListPokemons } from '../services/pokeAPI';
+import { getListPokemons, getPokemonsByType, getPokemonsByGen } from '../services/pokeAPI';
 
 const LIST_CACHE_TTL = 60 * 60 * 24 * 7;
 
@@ -8,7 +8,29 @@ export async function initPokemonListCache(): Promise<Record<string, number>> {
 
     const listPokemons = await getListPokemons();
     writeCache<Record<string, number>>('ALL_POKEMONS', listPokemons, LIST_CACHE_TTL);
+
     return listPokemons;
+}
+
+export async function initPokemonTypeListCache(): Promise<Record<string, number[]>> {
+    const cached = readCache<Record<string, number[]>>('POKEMONS_BY_TYPE');
+    if (cached) return cached;
+
+    const listPokemonsByType = await getPokemonsByType();
+    writeCache<Record<string, number[]>>('POKEMONS_BY_TYPE', listPokemonsByType, LIST_CACHE_TTL);
+
+    return listPokemonsByType;
+}
+
+export async function initPokmeonGenListCache(): Promise<Record<string, number[]>> {
+    const cached = readCache<Record<string, number[]>>('POKEMONS_BY_GEN');
+    if (cached) return cached;
+
+    const listPokemonsByGen = await getPokemonsByGen();
+    writeCache<Record<string, number[]>>('POKEMONS_BY_GEN', listPokemonsByGen, LIST_CACHE_TTL);
+
+
+    return listPokemonsByGen;
 }
 
 type CacheItem<T> = {
