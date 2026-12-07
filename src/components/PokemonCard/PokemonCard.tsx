@@ -52,7 +52,7 @@ function PokemonCard({
                 <div className={styles['pokemon-types-box']}>
                     {types.map((t) => (
                         <span className={styles['pokemon-type']} style={{backgroundColor: TYPE_BADGE_COLORS[t]}} key={t}>
-                            <img className={styles['pokemon-type-icon']} src={`/icons/${t}.svg`} alt={t}/>
+                            <img className={styles['pokemon-type-icon']} src={`${import.meta.env.BASE_URL}icons/${t}.svg`} alt={t}/>
                             <label className={styles['pokemon-type-name']}>{formatString(t)}</label>
                         </span>
                     ))}

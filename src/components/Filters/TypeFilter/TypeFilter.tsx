@@ -53,7 +53,7 @@ function TypeFilter({
                             }
                             onClick={() => handleToggleType(type)}
                             >
-                            <img className={styles.typeIcon} src={`/icons/${type}.svg`} alt={type} />
+                            <img className={styles.typeIcon} src={`${import.meta.env.BASE_URL}icons/${type}.svg`} alt={type} />
                         </button>
                     );
                 })

@@ -30,7 +30,7 @@
     bottom: -40px;
     width: 220px;
     height: 220px;
-    background-image: url(/pokeicon.svg);
+    background-image: url('../../assets/pokeicon.svg');
     background-repeat: no-repeat;
     background-size: contain;
     opacity: 0.18;
