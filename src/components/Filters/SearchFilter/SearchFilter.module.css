@@ -9,7 +9,15 @@
     height: 45px;
     width: 100%;
     border-radius: 12px;
-    margin-top: 18px;
+    box-shadow: 2px 4px 8px #00000025;
+
+    cursor:text;
+
+    transition: all 0.25s;
+}
+
+.filter-container:hover {
+    background-color: #E2E2E2;
 }
 
 .search-icon {
@@ -24,7 +32,6 @@
     border: none;
     background-color: transparent;
     font-size: 14px;
-    
 }
 
 .input-text::placeholder {

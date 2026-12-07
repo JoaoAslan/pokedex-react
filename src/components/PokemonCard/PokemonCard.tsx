@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import styles from './PokemonCard.module.css';
 import type { Pokemon } from '../../types/pokemon';
-import { TYPE_COLORS, TYPE_BADGE_COLORS } from '../../constants/pokemonTypes';
+import { TYPE_COLORS, TYPE_BADGE_COLORS } from '../../constants/pokemonConstants';
 
 function PokemonCard({
     id, name, types, sprite

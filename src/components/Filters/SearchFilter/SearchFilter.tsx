@@ -1,29 +1,30 @@
-import styles from './Filter.module.css';
+import styles from './SearchFilter.module.css';
 
-type FilterProps = {
+type SearchFilterProps = {
     setSearchTerm: (value: string) => void,
     searchTerm: string
 }
 
-function Filter({
+function SearchFilter({
     searchTerm,
     setSearchTerm
-}: FilterProps) {
+}: SearchFilterProps) {
 
     return (
-        <div className={styles['filter-container']}>
+        <label htmlFor={'search-input'} className={styles['filter-container']}>
             <span className={`material-symbols-outlined ${styles['search-icon']}`}>
                 search
             </span>
             <input
+                id={'search-input'}
                 className={styles['input-text']}
                 type="text" 
                 placeholder="Qual Pokémon está buscando?" 
                 value={searchTerm} 
                 onChange={(e) => setSearchTerm(e.target.value)} 
             />
-        </div>
+        </label>
     );
 }
 
-export default Filter;
+export default SearchFilter;

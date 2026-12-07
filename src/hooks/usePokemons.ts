@@ -1,126 +1,115 @@
-    import { useCallback, useEffect, useState } from 'react';
-    import { getPokemon } from '../services/pokeAPI';
-    import useOnScreen from './useOnScreen';
-    import type { Pokemon } from '../types/pokemon';
-    import { initPokemonListCache } from '../utils/cache';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { getPokemon } from '../services/pokeAPI';
+import useOnScreen from './useOnScreen';
+import type { Pokemon } from '../types/pokemon';
+import { initPokemonListCache, initPokemonTypeListCache, initPokmeonGenListCache } from '../utils/cache';
+import { POKEMON_TYPES, POKEMON_GENERATIONS } from '../constants/pokemonConstants';
+import { getFilteredPokemonsIDs } from '../utils/filterPokemons';
 
-    const BATCH = 9;
-    const ID_LIMIT = 1025;
+const BATCH = 9;
+function usePokemons() {
+    const [pokemons, setPokemons] = useState<Pokemon[]>([]);
 
-    function usePokemons() {
-        const [pokemons, setPokemons] = useState<Pokemon[]>([]);
-        const [searchTerm, setSearchTerm] = useState<string>('');
-        const [loading, setLoading] = useState<boolean>(true);
-        const [lastIndex, setLastIndex] = useState<number>(10);
-        const [hasMore, setHasMore] = useState<boolean>(true);
-        const [searching, setSearching] = useState<boolean>(false);
+    const [allPokemons, setAllPokemons] = useState<Record<string, number>>({});
+    const [pokemonsByType, setPokemonsByType] = useState<Record<string, number[]>>({});
+    const [pokemonsByGen, setPokemonsByGen] = useState<Record<string, number[]>>({});
 
-        const { ref: sentinelRef, isIntersecting } = useOnScreen<HTMLDivElement>({
-            rootMargin: '200px',
+    useEffect(() => {
+        Promise.all([
+            initPokemonListCache(),
+            initPokemonTypeListCache(),
+            initPokmeonGenListCache(),
+        ]).then(([listData, typeData, genData]) => {
+            setAllPokemons(listData);
+            setPokemonsByType(typeData);
+            setPokemonsByGen(genData);
         });
+    }, []);
 
-        const loadPokemons = useCallback(async (ids: number[]) => {
-            if (ids.length === 0) return;
-            try {
-            setLoading(true);
-            const promisses = ids.map((id) => getPokemon(id));
-            const resolvedData = await Promise.all(promisses);
+    const [typesFiltered, setTypesFiltered] = useState<string[]>(POKEMON_TYPES);
+    const [gensFiltered, setGensFiltered] = useState<string[]>(POKEMON_GENERATIONS);
 
-            setPokemons((prev) => {
-                const onlyNewPokemons = resolvedData.filter((newer) => !prev.some((loaded) => loaded.id === newer.id));
-                return [...prev, ...onlyNewPokemons].sort((a, b) => a.id - b.id);
-            });
-            } finally {
-                setTimeout(() => setLoading(false), 100);
-            }
-        }, []);
+    const [searchTerm, setSearchTerm] = useState<string>('');
+    const [debouncedSearch, setDebouncedSearch] = useState<string>('');
 
-        // Busca inicial
-        useEffect(() => {
-            loadPokemons([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        }, []);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [limit, setLimit] = useState<number>(9);        
 
-        const handleLoadMore = useCallback(() => {
-            if (!hasMore || lastIndex > ID_LIMIT) {
-                setHasMore(false);
-                return;
-            }
+    const { ref: sentinelRef, isIntersecting } = useOnScreen<HTMLDivElement>({
+        rootMargin: '200px',
+    });
 
-            const remaining = ID_LIMIT - lastIndex + 1;
-            const arrayLength = Math.min(remaining, BATCH);
-            const newIds = Array.from({length: arrayLength}, (_, i) => i + lastIndex);
+    const matchedIds = useMemo(() => 
+        getFilteredPokemonsIDs({ allPokemons, pokemonsByType, pokemonsByGen, typesFiltered, gensFiltered, searchTerm: debouncedSearch }),
+        [allPokemons, pokemonsByType, pokemonsByGen, typesFiltered, gensFiltered, debouncedSearch]
+    );
 
-            if (lastIndex + arrayLength > ID_LIMIT) setHasMore(false);
+    const hasMore = limit < matchedIds.length;
 
-            setLastIndex((prev) => prev + arrayLength);
-            loadPokemons(newIds);
+    const idsToShow = useMemo(() => matchedIds.slice(0, limit), [matchedIds, limit]);
 
-        }, [hasMore, lastIndex, loadPokemons]);
+    const pokemonsVisible = pokemons.filter((p) => idsToShow.includes(p.id));
 
-        const normalizedSearch = searchTerm.toLowerCase().trim();
-        const pokemonsVisible = pokemons.filter((p) => {
-            return (
-            p.name.includes(normalizedSearch) ||
-            p.id.toString().includes(normalizedSearch)
-            );
+    const loadPokemons = useCallback(async (ids: number[]) => {
+        if (ids.length === 0) return;
+        try {
+        setLoading(true);
+        const promisses = ids.map((id) => getPokemon(id));
+        const resolvedData = await Promise.all(promisses);
+
+        setPokemons((prev) => {
+            const onlyNewPokemons = resolvedData.filter((newer) => !prev.some((loaded) => loaded.id === newer.id));
+            return [...prev, ...onlyNewPokemons].sort((a, b) => a.id - b.id);
         });
-
-        // Scroll Infinito
-        useEffect(() => {
-            if (isIntersecting && !loading && hasMore && !normalizedSearch) {
-            handleLoadMore();
-            }
-        }, [isIntersecting, loading, hasMore, normalizedSearch, handleLoadMore]);
-
-        // Busca pelo termo (src/hooks/usePokemons.ts)
-        useEffect(() => {
-            const term = searchTerm.toLowerCase().trim();
-            if (!term) {
-                setSearching(false);
-                return;
-            }
-
-            // Se for número, permite buscar até com 1 ou 2 dígitos (ex: "25")
-            const isNumeric = /^\d+$/.test(term);
-            if (!isNumeric && term.length < 3) {
-                setSearching(false);
-                return;
-            }
-
-            setSearching(true);
-            const inputDelay = setTimeout(async () => {
-                try {
-                    const cache = await initPokemonListCache();
-                    const matchedIds = Object.entries(cache)
-                        .filter(([name, id]) =>
-                        isNumeric ? id.toString() === term : name.includes(term)
-                        )
-                        .map(([, id]) => id)
-                        .slice(0, 18);
-
-                    await loadPokemons(matchedIds);
-                } catch (err) {
-                    console.error(`Error on searching term ${searchTerm}: ${err}`);
-                } finally {
-                    setSearching(false);
-                }
-            }, 600);
-
-            return () => clearTimeout(inputDelay);
-        }, [searchTerm, loadPokemons]);
-
-        const showLoading =
-            (loading && pokemons.length === 0) ||
-            (searching && pokemonsVisible.length === 0);
-
-        return {
-            pokemonsVisible,
-            searchTerm,
-            setSearchTerm,
-            showLoading,
-            hasMore,
-            sentinelRef,
+        } finally {
+            setTimeout(() => setLoading(false), 100);
         }
-    }
+    }, []);
 
-    export default usePokemons;
+    useEffect(() => {
+        loadPokemons(Array.from({length: limit}, (_, i) => i + 1));
+    }, []);
+
+    useEffect(() => {
+        const missingIds = idsToShow.filter((id) => !pokemons.some((p) => p.id === id));
+        if (missingIds.length > 0) loadPokemons(missingIds);
+    }, [pokemons, idsToShow]);
+
+    useEffect(() => {
+        if (isIntersecting && !loading && hasMore) {
+            setLimit((prev) => prev + BATCH);
+        }
+    }, [isIntersecting, loading, hasMore]);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearch(searchTerm);
+        }, 600);
+
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
+
+    useEffect(() => {
+        setLimit(BATCH);
+    }, [debouncedSearch, typesFiltered, gensFiltered])
+
+    const isWorking = loading || searchTerm !== debouncedSearch;
+    const showLoading =
+        Object.keys(allPokemons).length === 0 ||
+        (pokemonsVisible.length === 0 && isWorking);
+
+    return {
+        pokemonsVisible,
+        searchTerm,
+        setSearchTerm,
+        typesFiltered,
+        setTypesFiltered,
+        gensFiltered,
+        setGensFiltered,
+        showLoading,
+        sentinelRef,
+        hasMore,
+    }
+}
+
+export default usePokemons;

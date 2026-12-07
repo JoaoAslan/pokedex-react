@@ -40,3 +40,40 @@ export const TYPE_BADGE_COLORS: Record<string, string> = {
 	steel: '#5695A3',
 	water: '#2e8cd5',
 };
+
+export const POKEMON_GENERATIONS_BY_ID: Record<number, string> = {
+  1: "kanto",
+  2: "johto",
+  3: "hoenn",
+  4: "sinnoh",
+  5: "unova",
+  6: "kalos",
+  7: "alola",
+  8: "galar",
+  9: "paldea"
+};
+
+export const POKEMON_GENERATIONS: string[] = Object.values(POKEMON_GENERATIONS_BY_ID);
+
+export const POKEMON_TYPES_BY_ID: Record<number, string> = {
+  1: "normal",
+  2: "fighting",
+  3: "flying",
+  4: "poison",
+  5: "ground",
+  6: "rock",
+  7: "bug",
+  8: "ghost",
+  9: "steel",
+  10: "fire",
+  11: "water",
+  12: "grass",
+  13: "electric",
+  14: "psychic",
+  15: "ice",
+  16: "dragon",
+  17: "dark",
+  18: "fairy",
+};
+
+export const POKEMON_TYPES: string[] = Object.values(POKEMON_TYPES_BY_ID); 

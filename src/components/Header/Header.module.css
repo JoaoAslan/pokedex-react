@@ -10,3 +10,9 @@
         align-items: center;
     }
 }
+
+.filter-div {
+    display: flex;
+    margin-top: 18px;
+    gap: 24px;
+}

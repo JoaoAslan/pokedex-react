@@ -7,31 +7,28 @@ import Loading from './components/Loading/Loading';
 import ErrorNoResult from './components/ErrorNoResult/ErrorNoResult';
 
 import usePokemons from './hooks/usePokemons';
-import { initPokemonListCache, initPokemonTypeListCache, initPokmeonGenListCache } from './utils/cache';
 
 import type { Pokemon } from './types/pokemon';
-import { useEffect } from 'react';
 
 function App() {
-  useEffect(() => {
-    initPokemonTypeListCache();
-    initPokemonListCache();
-    initPokmeonGenListCache();
-  }, []);
 
   const {
-        pokemonsVisible,
-        searchTerm,
-        setSearchTerm,
-        showLoading,
-        hasMore,
-        sentinelRef
+    pokemonsVisible,
+    searchTerm,
+    setSearchTerm,
+    typesFiltered,
+    setTypesFiltered,
+    gensFiltered,
+    setGensFiltered,
+    showLoading,
+    sentinelRef,
+    hasMore,
    } = usePokemons();
 
 
   return (
     <>
-      <Header searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+      <Header searchTerm={searchTerm} setSearchTerm={setSearchTerm} selectedTypes={typesFiltered} setSelectedTypes={setTypesFiltered} selectedGen={gensFiltered} setSelectedGen={setGensFiltered}/>
 
       {showLoading && <Loading />}
 

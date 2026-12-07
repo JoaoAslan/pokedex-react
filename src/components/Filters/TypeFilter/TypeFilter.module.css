@@ -1,0 +1,37 @@
+.typeList {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  min-width: 180px;
+  max-height: 260px;
+  padding: 6px 4px 6px 0px;
+}
+
+.typeOption {
+  display: flex;
+  width: fit-content;
+  justify-self: center;
+  padding: 6px;
+  gap: 8px;
+  border: 2px solid transparent;
+  border-radius: 40px;
+  background-color: #dcdcdc;
+  color: #555555;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.typeOption:hover {
+  opacity: 0.9;
+}
+
+.typeActive {
+  background-color: var(--type-color);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--type-color) 55%, transparent);
+}
+
+.typeIcon {
+  width: 16px;
+  height: 16px;
+}

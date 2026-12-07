@@ -1,0 +1,109 @@
+.filterFather {
+    position: relative;
+    display: inline-block;
+}
+
+.filterButton {
+    min-width: 210px;
+    height: 45px;
+    padding: 12px 16px;
+    outline: none;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    background-color: #E9E9E9;
+    color: #808080;
+    font-weight: 500;
+    font-size: 14px;
+
+    box-shadow: 2px 4px 8px #00000025;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filterButton:hover {
+    background-color: #E2E2E2;
+}
+
+.filterButton:focus-visible {
+    box-shadow: 0 0 0 2px #80808060, 2px 4px 8px #00000025;
+}
+
+.filterIcon {
+    font-size: 20px;
+    font-variation-settings: 'FILL' 1;
+    transition: color 0.2s ease;
+}
+
+.filterDiv {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    margin-top: 10px;
+
+    min-width: 100%;
+    padding: 10px 14px;
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    background-color: #E9E9E9;
+    border-radius: 16px;
+    box-shadow: 2px 4px 12px #00000028;
+
+    /* Estado fechado: deslocado para cima, invisível e desfocado */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-12px);
+    filter: blur(6px);
+
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.25s ease,
+        visibility 0.25s;
+}
+
+.extend {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    filter: blur(0);
+}
+
+.filterFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-top: 4px;
+}
+
+.footerAction {
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    cursor: pointer;
+
+    color: #808080;
+    font-weight: bold;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    transition: opacity 0.2s ease;
+}
+
+.footerAction:hover {
+    opacity: 0.7;
+}

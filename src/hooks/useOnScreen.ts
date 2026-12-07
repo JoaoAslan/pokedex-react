@@ -1,15 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 function useOnScreen<T extends HTMLElement = HTMLDivElement>(
   options: IntersectionObserverInit = {}
 ) {
   const { threshold = 0, root = null, rootMargin = '0px' } = options;
-  const ref = useRef<T | null>(null);
+  const [element, setElement] = useState<T | null>(null);
   const [isIntersecting, setIsIntersecting] = useState(false);
 
+  const ref = useCallback((node: T | null) => {
+    setElement(node);
+  }, []);
+
   useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
+    if (!element) {
+      setIsIntersecting(false);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -23,7 +29,7 @@ function useOnScreen<T extends HTMLElement = HTMLDivElement>(
     return () => {
       observer.disconnect();
     };
-  }, [threshold, root, rootMargin]);
+  }, [element, threshold, root, rootMargin]);
 
   return { ref, isIntersecting };
 }

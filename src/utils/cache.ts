@@ -29,7 +29,6 @@ export async function initPokmeonGenListCache(): Promise<Record<string, number[]
     const listPokemonsByGen = await getPokemonsByGen();
     writeCache<Record<string, number[]>>('POKEMONS_BY_GEN', listPokemonsByGen, LIST_CACHE_TTL);
 
-
     return listPokemonsByGen;
 }
 
