@@ -46,6 +46,7 @@ function TypeFilter({
                         <button
                             key={type}
                             type="button"
+                            title={formatText(type)}
                             className={`${styles.typeOption} ${isSelected ? styles.typeActive : ''}`}
                             style={ isSelected 
                                 ? ({ '--type-color': TYPE_BADGE_COLORS[type] } as React.CSSProperties)
@@ -61,6 +62,10 @@ function TypeFilter({
             </div>
         </DropdownFilter>
     )
+}
+
+function formatText(txt: string) {
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
 }
 
 export default TypeFilter;
